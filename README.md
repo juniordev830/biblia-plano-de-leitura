@@ -1,5 +1,7 @@
 # Plano de leitura bíblica
 
+**Navegação** · [Como executar](#como-executar) · [Exemplo de uso](#exemplo-de-uso) · [Limitações](#limitações) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Planos de 30, 90, 180 e 365 dias distribuídos pelos 1.189 capítulos; calendário, progresso, histórico e notas locais.
 
 Você também pode usar **Baixar backup** para salvar seus planos, marcações e anotações em JSON e **Restaurar backup** para recuperá-los em outro navegador ou dispositivo. O aplicativo valida backups JSON de até 32 MB. A restauração pede confirmação e publica os dados depois que o armazenamento local aceita a gravação. Guarde o arquivo em lugar seguro: ele pode conter anotações pessoais, e não existe sincronização automática na nuvem.
@@ -34,3 +36,9 @@ O armazenamento é local: limpar os dados do navegador pode apagar o progresso. 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio e a validação dos backups ficam em módulos de `src/`, separados da interface, e os testes em `tests/`. Os planos e anotações são salvos no armazenamento local do navegador.
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
+
+## Código e roteiro de estudo
+
+Como provar que o último capítulo é coberto exatamente uma vez para cada duração? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
