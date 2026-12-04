@@ -51,3 +51,16 @@ test('datas do plano são civis mesmo se o fuso pulou um dia local', t => {
   ]);
   assert.equal(parseCalendarDay('2011-12-30').getUTCDay(), 5);
 });
+
+test('100% só é exibido depois de concluir todos os capítulos', () => {
+  const entries = makePlan(365, '2026-01-01');
+  const last = entries.at(-1)!;
+  const done = Object.fromEntries(entries.slice(0, -1).map(entry => [entry.day, '2026-12-31']));
+  const pending = summarize(entries, done, '2026-12-31');
+  assert.equal(pending.percent, 99);
+  assert.equal(pending.remaining, 1);
+  assert.equal(pending.chaptersRead, allChapters.length - last.chapters.length);
+  assert.equal(pending.totalChapters, allChapters.length);
+  assert.equal(summarize(entries, { ...done, [last.day]: '2026-12-31' }, '2026-12-31').percent, 100);
+  assert.equal(summarize([], {}, '2026-12-31').percent, 0);
+});

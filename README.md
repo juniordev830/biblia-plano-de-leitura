@@ -37,6 +37,8 @@ A interface usa React e TypeScript, com Vite para desenvolvimento e build. A ló
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 
+O painel mostra quantos capítulos foram lidos. O percentual só chega a 100% depois que todos os capítulos do plano forem concluídos.
+
 ## Código e roteiro de estudo
 
 Como provar que o último capítulo é coberto exatamente uma vez para cada duração? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.

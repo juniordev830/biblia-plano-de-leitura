@@ -31,7 +31,9 @@ export function summarize(plan: Entry[], done: ReadingPlan['done'], today: strin
   const total = plan.reduce((sum, entry) => sum + entry.chapters.length, 0);
   return {
     completed: completed.length,
-    percent: total > 0 ? Math.round(100 * chapters / total) : 0,
+    chaptersRead: chapters,
+    totalChapters: total,
+    percent: total === 0 ? 0 : chapters === total ? 100 : Math.min(99, Math.round(100 * chapters / total)),
     remaining: plan.length - completed.length,
     overdue: plan.filter(entry => entry.date < today && !done[entry.day]).length,
     history: completed.sort((a, b) => done[b.day].localeCompare(done[a.day]) || b.day - a.day),
