@@ -116,7 +116,9 @@ export default function App() {
         <div className="stat">Dias concluídos<strong>{stats.completed}/{plan.length}</strong></div>
         <div className="stat">Dias em atraso<strong>{stats.overdue}</strong></div>
       </div>
-      <progress value={stats.percent} max={100} aria-label="Percentual de capítulos lidos" />
+      <progress value={stats.percent} max={100} aria-label="Percentual de capítulos lidos"
+        aria-valuetext={`${stats.chaptersRead} de ${stats.totalChapters} capítulos lidos (${stats.percent}%)`} />
+      <p className="muted">{stats.chaptersRead} de {stats.totalChapters} capítulos lidos.</p>
       <p className="muted">Meta atual de {selected.chapters.length} capítulos no dia {selected.day}. Reagendar mantém as marcações por número de dia.</p>
     </section>
     <section className="panel stack" aria-label="Backup dos dados" id="backup" tabIndex={-1}>
