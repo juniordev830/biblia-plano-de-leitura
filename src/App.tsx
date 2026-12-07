@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { parseBackup, parseLocalState, serializeBackup, validateBackupSize } from './backup.ts';
+import { createBackupReader, parseLocalState, serializeBackup } from './backup.ts';
 import { addDays, dateKey, monthDays, monthOffset, parseCalendarDay } from './dates.ts';
 import { durations, makePlan, summarize } from './plan.ts';
 import type { Duration, ReadingPlan, ReadingState } from './plan.ts';
@@ -21,6 +21,7 @@ export default function App() {
   const [monthView, setMonthView] = useState('');
   const [noteKey, setNoteKey] = useState('');
   const [backupFeedback, setBackupFeedback] = useState<{ message: string; error: boolean } | null>(null);
+  const [readBackup] = useState(createBackupReader);
   const byDate = useMemo(() => new Map(plan.map(entry => [entry.date, entry])), [plan]);
   const selected = byDate.get(targetDate) ?? byDate.get(today) ??
     plan.find(entry => !current.done[entry.day]) ?? plan[0];
@@ -73,9 +74,7 @@ export default function App() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    try {
-      validateBackupSize(file.size);
-      const imported = parseBackup(await file.text());
+    await readBackup(file, imported => {
       if (!window.confirm('Restaurar este backup? Os planos e anotações atuais serão substituídos.')) return;
       replaceState(imported);
       setDuration(durations.find(value => imported.plans[value]) ?? duration);
@@ -83,12 +82,12 @@ export default function App() {
       setMonthView('');
       setNoteKey('');
       setBackupFeedback({ message: 'Backup restaurado. Confira seus planos e anotações.', error: false });
-    } catch (cause) {
+    }, cause => {
       setBackupFeedback({
         message: cause instanceof Error ? cause.message : 'Não foi possível ler o backup.',
         error: true,
       });
-    }
+    });
   }
 
   return <div className="stack">
