@@ -88,3 +88,24 @@ export function parseBackup(content: string): ReadingState {
   }
   return validateState(parsed.data);
 }
+
+/** Only the latest file selection can restore data or display a read error. */
+export function createBackupReader() {
+  // A token also distinguishes repeated selections of the same file.
+  let latest: object;
+  return async (
+    file: Pick<File, 'size' | 'text'>,
+    restore: (state: ReadingState) => void,
+    reportError: (cause: unknown) => void,
+  ): Promise<void> => {
+    const request = latest = {};
+    try {
+      validateBackupSize(file.size);
+      const raw = await file.text();
+      if (request !== latest) return;
+      restore(parseBackup(raw));
+    } catch (cause) {
+      if (request === latest) reportError(cause);
+    }
+  };
+}
