@@ -94,15 +94,21 @@ export function createBackupReader() {
   // A token also distinguishes repeated selections of the same file.
   let latest: object;
   return async (
-    file: Pick<File, 'size' | 'text'>,
+    file: Pick<File, 'size' | 'arrayBuffer'>,
     restore: (state: ReadingState) => void,
     reportError: (cause: unknown) => void,
   ): Promise<void> => {
     const request = latest = {};
     try {
       validateBackupSize(file.size);
-      const raw = await file.text();
+      const bytes = await file.arrayBuffer();
       if (request !== latest) return;
+      let raw: string;
+      try {
+        raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        throw new Error('O backup precisa estar codificado em UTF-8 válido.');
+      }
       restore(parseBackup(raw));
     } catch (cause) {
       if (request === latest) reportError(cause);
