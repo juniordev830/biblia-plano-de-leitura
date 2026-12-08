@@ -26,6 +26,10 @@ npm run build
 
 Selecione um prazo e uma data. Marque os dias concluídos e anote observações por capítulo.
 
+Se houver dias atrasados, use **Atraso mais antigo** no calendário para voltar
+ao primeiro dia pendente anterior a hoje, sem marcar a leitura. Veja a
+[especificação](docs/specs/atalho-atraso-mais-antigo.md).
+
 ## Limitações
 
 Marca a leitura por dia completo, sem acompanhamento individual de cada capítulo. Cada plano possui histórico próprio no navegador.

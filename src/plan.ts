@@ -29,13 +29,23 @@ export function summarize(plan: Entry[], done: ReadingPlan['done'], today: strin
   const completed = plan.filter(entry => Boolean(done[entry.day]));
   const chapters = completed.reduce((sum, entry) => sum + entry.chapters.length, 0);
   const total = plan.reduce((sum, entry) => sum + entry.chapters.length, 0);
+  let overdue = 0;
+  let oldestOverdueDate: string | null = null;
+  for (const entry of plan) {
+    if (entry.date >= today || done[entry.day]) continue;
+    overdue++;
+    if (oldestOverdueDate === null || entry.date < oldestOverdueDate) {
+      oldestOverdueDate = entry.date;
+    }
+  }
   return {
     completed: completed.length,
     chaptersRead: chapters,
     totalChapters: total,
     percent: total === 0 ? 0 : chapters === total ? 100 : Math.min(99, Math.round(100 * chapters / total)),
     remaining: plan.length - completed.length,
-    overdue: plan.filter(entry => entry.date < today && !done[entry.day]).length,
+    overdue,
+    oldestOverdueDate,
     history: completed.sort((a, b) => done[b.day].localeCompare(done[a.day]) || b.day - a.day),
   };
 }
