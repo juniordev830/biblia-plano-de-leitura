@@ -64,3 +64,20 @@ test('100% só é exibido depois de concluir todos os capítulos', () => {
   assert.equal(summarize(entries, { ...done, [last.day]: '2026-12-31' }, '2026-12-31').percent, 100);
   assert.equal(summarize([], {}, '2026-12-31').percent, 0);
 });
+
+test('resumo identifica a data pendente em atraso mais antiga sem incluir hoje', () => {
+  const entries = [
+    { day: 5, date: '2026-12-05', chapters: [] },
+    { day: 3, date: '2026-12-03', chapters: [] },
+    { day: 1, date: '2026-12-01', chapters: [] },
+    { day: 2, date: '2026-12-02', chapters: [] },
+    { day: 4, date: '2026-12-04', chapters: [] },
+  ];
+  const observed = summarize(entries, { 1: '2026-12-01' }, '2026-12-04');
+  assert.equal(observed.overdue, 2);
+  assert.equal(observed.oldestOverdueDate, '2026-12-02');
+  assert.equal(summarize(entries, {
+    1: '2026-12-01', 2: '2026-12-02', 3: '2026-12-03',
+  }, '2026-12-04').oldestOverdueDate, null);
+  assert.equal(summarize([], {}, '2026-12-04').oldestOverdueDate, null);
+});
