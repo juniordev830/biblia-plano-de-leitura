@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { books } from '../src/canon.ts';
 import { addDays, monthDays, monthOffset, parseCalendarDay } from '../src/dates.ts';
-import { allChapters, durations, makePlan, summarize } from '../src/plan.ts';
+import { allChapters, durations, makePlan, nextPendingDate, summarize } from '../src/plan.ts';
 
 test('catálogo cobre os 66 livros e 1189 capítulos', () => {
   assert.equal(books.length, 66);
@@ -80,4 +80,12 @@ test('resumo identifica a data pendente em atraso mais antiga sem incluir hoje',
     1: '2026-12-01', 2: '2026-12-02', 3: '2026-12-03',
   }, '2026-12-04').oldestOverdueDate, null);
   assert.equal(summarize([], {}, '2026-12-04').oldestOverdueDate, null);
+});
+
+test('próxima leitura procura somente dias pendentes depois do selecionado', () => {
+  const plan = makePlan(30, '2026-12-01');
+  const done = {2: '2026-12-02', 4: '2026-12-04'};
+  assert.equal(nextPendingDate(plan, done, '2026-12-01'), '2026-12-03');
+  assert.equal(nextPendingDate(plan, done, '2026-12-03'), '2026-12-05');
+  assert.equal(nextPendingDate(plan, done, '2026-12-30'), null);
 });

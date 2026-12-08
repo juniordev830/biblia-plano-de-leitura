@@ -25,6 +25,11 @@ export function makePlan(duration: Duration, start: string): Entry[] {
   }));
 }
 
+/** Find the next incomplete day in the chronological plan returned by makePlan. */
+export function nextPendingDate(plan: Entry[], done: ReadingPlan['done'], after: string): string | null {
+  return plan.find(entry => entry.date > after && !done[entry.day])?.date ?? null;
+}
+
 export function summarize(plan: Entry[], done: ReadingPlan['done'], today: string) {
   const completed = plan.filter(entry => Boolean(done[entry.day]));
   const chapters = completed.reduce((sum, entry) => sum + entry.chapters.length, 0);

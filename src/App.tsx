@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createBackupReader, parseLocalState, serializeBackup } from './backup.ts';
-import { addDays, dateKey, monthDays, monthOffset, parseCalendarDay } from './dates.ts';
-import { durations, makePlan, summarize } from './plan.ts';
+import { dateKey, monthDays, monthOffset, parseCalendarDay } from './dates.ts';
+import { durations, makePlan, nextPendingDate, summarize } from './plan.ts';
 import type { Duration, ReadingPlan, ReadingState } from './plan.ts';
 import { useLocalState } from './storage.ts';
 
@@ -28,6 +28,7 @@ export default function App() {
     plan.find(entry => !current.done[entry.day]) ?? plan[0];
   const month = monthView || selected.date.slice(0, 7);
   const stats = summarize(plan, current.done, today);
+  const nextDate = nextPendingDate(plan, current.done, selected.date);
   const chapter = selected.chapters.find(chapter => chapter.code === noteKey) ?? selected.chapters[0];
   const days = monthDays(month);
   const blanks = Array.from({ length: (parseCalendarDay(days[0]).getUTCDay() + 6) % 7 });
@@ -43,6 +44,12 @@ export default function App() {
     setTargetDate(key);
     setMonthView(key.slice(0, 7));
     setNoteKey('');
+  }
+
+  function openReadingDay(key: string | null) {
+    if (key === null) return;
+    chooseDay(key);
+    requestAnimationFrame(() => reading.current?.focus());
   }
 
   function toggleReading() {
@@ -180,12 +187,10 @@ export default function App() {
           </div>
           <div className="row calendar-actions">
             <button disabled={!byDate.has(today)} onClick={() => chooseDay(today)}>Hoje</button>
-            <button disabled={stats.oldestOverdueDate === null} onClick={() => {
-              if (stats.oldestOverdueDate === null) return;
-              chooseDay(stats.oldestOverdueDate);
-              requestAnimationFrame(() => reading.current?.focus());
-            }}>Atraso mais antigo</button>
-            <button disabled={!byDate.has(addDays(selected.date, 1))} onClick={() => chooseDay(addDays(selected.date, 1))}>Próxima leitura</button>
+            <button disabled={stats.oldestOverdueDate === null}
+              onClick={() => openReadingDay(stats.oldestOverdueDate)}>Atraso mais antigo</button>
+            <button disabled={nextDate === null}
+              onClick={() => openReadingDay(nextDate)}>Próxima leitura</button>
           </div>
         </section>
         <section className="panel" id="historico" tabIndex={-1}>
