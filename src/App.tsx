@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createBackupReader, parseLocalState, serializeBackup } from './backup.ts';
 import { dateKey, monthDays, monthOffset, parseCalendarDay } from './dates.ts';
-import { durations, makePlan, nextPendingDate, summarize } from './plan.ts';
+import { annotatedChapters, durations, makePlan, nextPendingDate, summarize } from './plan.ts';
 import type { Duration, ReadingPlan, ReadingState } from './plan.ts';
 import { useLocalState } from './storage.ts';
 
@@ -20,6 +20,7 @@ export default function App() {
   const [targetDate, setTargetDate] = useState('');
   const [monthView, setMonthView] = useState('');
   const [noteKey, setNoteKey] = useState('');
+  const [noteShortcut, setNoteShortcut] = useState('');
   const [backupFeedback, setBackupFeedback] = useState<{ message: string; error: boolean } | null>(null);
   const [readBackup] = useState(createBackupReader);
   const reading = useRef<HTMLElement>(null);
@@ -28,6 +29,8 @@ export default function App() {
     plan.find(entry => !current.done[entry.day]) ?? plan[0];
   const month = monthView || selected.date.slice(0, 7);
   const stats = summarize(plan, current.done, today);
+  const noteChapters = useMemo(() => annotatedChapters(plan, state.notes), [plan, state.notes]);
+  const selectedShortcut = noteChapters.find(item => item.code === noteShortcut);
   const nextDate = nextPendingDate(plan, current.done, selected.date);
   const chapter = selected.chapters.find(chapter => chapter.code === noteKey) ?? selected.chapters[0];
   const days = monthDays(month);
@@ -40,15 +43,15 @@ export default function App() {
     }));
   }
 
-  function chooseDay(key: string) {
+  function chooseDay(key: string, chapterCode = '') {
     setTargetDate(key);
     setMonthView(key.slice(0, 7));
-    setNoteKey('');
+    setNoteKey(chapterCode);
   }
 
-  function openReadingDay(key: string | null) {
+  function openReadingDay(key: string | null, chapterCode = '') {
     if (key === null) return;
-    chooseDay(key);
+    chooseDay(key, chapterCode);
     requestAnimationFrame(() => reading.current?.focus());
   }
 
@@ -89,6 +92,7 @@ export default function App() {
       setTargetDate('');
       setMonthView('');
       setNoteKey('');
+      setNoteShortcut('');
       setBackupFeedback({ message: 'Backup restaurado. Confira seus planos e anotações.', error: false });
     }, cause => {
       setBackupFeedback({
@@ -192,6 +196,23 @@ export default function App() {
             <button disabled={nextDate === null}
               onClick={() => openReadingDay(nextDate)}>Próxima leitura</button>
           </div>
+        </section>
+        <section className="panel stack" aria-labelledby="titulo-anotacoes">
+          <h2 id="titulo-anotacoes">Anotações salvas</h2>
+          {!noteChapters.length ? <p className="muted">Seus capítulos anotados aparecem aqui.</p> :
+            <form className="stack" onSubmit={event => {
+              event.preventDefault();
+              if (selectedShortcut) openReadingDay(selectedShortcut.date, selectedShortcut.code);
+            }}>
+              <label>Capítulo anotado
+                <select value={selectedShortcut?.code ?? ''} onChange={event => setNoteShortcut(event.target.value)}>
+                  <option value="">Selecione um capítulo</option>
+                  {noteChapters.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}
+                </select>
+              </label>
+              <button type="submit" disabled={!selectedShortcut}>Abrir anotação</button>
+            </form>
+          }
         </section>
         <section className="panel" id="historico" tabIndex={-1}>
           <h2>Histórico de leituras</h2>

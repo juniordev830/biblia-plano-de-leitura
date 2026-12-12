@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { books } from '../src/canon.ts';
 import { addDays, monthDays, monthOffset, parseCalendarDay } from '../src/dates.ts';
-import { allChapters, durations, makePlan, nextPendingDate, summarize } from '../src/plan.ts';
+import { allChapters, annotatedChapters, durations, makePlan, nextPendingDate, summarize } from '../src/plan.ts';
 
 test('catálogo cobre os 66 livros e 1189 capítulos', () => {
   assert.equal(books.length, 66);
@@ -88,4 +88,26 @@ test('próxima leitura procura somente dias pendentes depois do selecionado', ()
   assert.equal(nextPendingDate(plan, done, '2026-12-01'), '2026-12-03');
   assert.equal(nextPendingDate(plan, done, '2026-12-03'), '2026-12-05');
   assert.equal(nextPendingDate(plan, done, '2026-12-30'), null);
+});
+
+test('atalhos de anotação seguem a ordem do plano e apontam para o capítulo exato', () => {
+  const plan = makePlan(365, '2026-12-01');
+  const last = plan.at(-1)!;
+  assert.deepEqual(annotatedChapters(plan, {
+    'AP:22': 'Esperança',
+    'GN:2': 'Criação',
+    'GN:1': '   ',
+    'desconhecido': 'Ignorar',
+  }), [
+    { code: 'GN:2', label: 'Gênesis 2', date: plan[0].date },
+    { code: 'AP:22', label: 'Apocalipse 22', date: last.date },
+  ]);
+  assert.deepEqual(annotatedChapters(plan, {}), []);
+});
+
+test('atalhos recalculam a data ao mudar o prazo ou reagendar um plano', () => {
+  const notes = { 'AP:22': 'Estudo' };
+  assert.equal(annotatedChapters(makePlan(30, '2026-12-01'), notes)[0].date, '2026-12-30');
+  assert.equal(annotatedChapters(makePlan(30, '2027-01-01'), notes)[0].date, '2027-01-30');
+  assert.equal(annotatedChapters(makePlan(90, '2027-01-01'), notes)[0].date, '2027-03-31');
 });

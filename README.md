@@ -34,6 +34,9 @@ O botão **Próxima leitura** pula os dias já concluídos após a data selecion
 e leva o foco ao painel de leitura. Se não houver outro dia pendente, fica
 indisponível.
 
+Em **Anotações salvas**, escolha um capítulo e clique em **Abrir anotação**
+para voltar ao trecho no plano atual e editar a nota, sem marcar a leitura.
+
 ## Limitações
 
 Marca a leitura por dia completo, sem acompanhamento individual de cada capítulo. Cada plano possui histórico próprio no navegador.

@@ -30,6 +30,13 @@ export function nextPendingDate(plan: Entry[], done: ReadingPlan['done'], after:
   return plan.find(entry => entry.date > after && !done[entry.day])?.date ?? null;
 }
 
+/** Find chapters with saved notes in the order and dates of the current plan. */
+export function annotatedChapters(plan: Entry[], notes: ReadingState['notes']) {
+  return plan.flatMap(({ date, chapters }) => chapters
+    .filter(({ code }) => Boolean(notes[code]?.trim()))
+    .map(({ code, label }) => ({ code, label, date })));
+}
+
 export function summarize(plan: Entry[], done: ReadingPlan['done'], today: string) {
   const completed = plan.filter(entry => Boolean(done[entry.day]));
   const chapters = completed.reduce((sum, entry) => sum + entry.chapters.length, 0);
