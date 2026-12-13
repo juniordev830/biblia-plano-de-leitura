@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { createBackupReader, parseLocalState, serializeBackup } from './backup.ts';
 import { dateKey, monthDays, monthOffset, parseCalendarDay } from './dates.ts';
-import { annotatedChapters, durations, makePlan, nextPendingDate, summarize } from './plan.ts';
+import { annotatedChapters, durations, historyForMonth, makePlan, nextPendingDate, summarize } from './plan.ts';
 import type { Duration, ReadingPlan, ReadingState } from './plan.ts';
 import { useLocalState } from './storage.ts';
 
@@ -21,6 +21,7 @@ export default function App() {
   const [monthView, setMonthView] = useState('');
   const [noteKey, setNoteKey] = useState('');
   const [noteShortcut, setNoteShortcut] = useState('');
+  const [historyMonth, setHistoryMonth] = useState('');
   const [backupFeedback, setBackupFeedback] = useState<{ message: string; error: boolean } | null>(null);
   const [readBackup] = useState(createBackupReader);
   const reading = useRef<HTMLElement>(null);
@@ -29,6 +30,7 @@ export default function App() {
     plan.find(entry => !current.done[entry.day]) ?? plan[0];
   const month = monthView || selected.date.slice(0, 7);
   const stats = summarize(plan, current.done, today);
+  const history = historyForMonth(stats.history, current.done, historyMonth);
   const noteChapters = useMemo(() => annotatedChapters(plan, state.notes), [plan, state.notes]);
   const selectedShortcut = noteChapters.find(item => item.code === noteShortcut);
   const nextDate = nextPendingDate(plan, current.done, selected.date);
@@ -56,6 +58,9 @@ export default function App() {
   }
 
   function toggleReading() {
+    if (history.activeMonth && history.rows.length === 1 && history.rows[0].day === selected.day) {
+      setHistoryMonth('');
+    }
     updatePlan(value => {
       const done = { ...value.done };
       if (done[selected.day]) delete done[selected.day];
@@ -93,6 +98,7 @@ export default function App() {
       setMonthView('');
       setNoteKey('');
       setNoteShortcut('');
+      setHistoryMonth('');
       setBackupFeedback({ message: 'Backup restaurado. Confira seus planos e anotações.', error: false });
     }, cause => {
       setBackupFeedback({
@@ -109,6 +115,7 @@ export default function App() {
         <label>Prazo
           <select value={duration} onChange={event => {
             setDuration(Number(event.target.value) as Duration);
+            setHistoryMonth('');
             setTargetDate('');
             setMonthView('');
           }}>{durations.map(value => <option key={value} value={value}>{value} dias</option>)}</select>
@@ -214,10 +221,16 @@ export default function App() {
             </form>
           }
         </section>
-        <section className="panel" id="historico" tabIndex={-1}>
+        <section className="panel stack" id="historico" tabIndex={-1}>
           <h2>Histórico de leituras</h2>
-          {!stats.history.length && <p className="muted">Os dias concluídos aparecem aqui.</p>}
-          <ul className="list">{stats.history.map(entry => <li key={entry.day}>
+          {history.months.length > 0 && <label>Mês da conclusão
+            <select value={history.activeMonth} onChange={event => setHistoryMonth(event.target.value)}>
+              <option value="">Todos os meses</option>
+              {history.months.map(value => <option key={value} value={value}>{formatMonth.format(parseCalendarDay(value + '-01'))}</option>)}
+            </select>
+          </label>}
+          {!history.rows.length && <p className="muted">Os dias concluídos aparecem aqui.</p>}
+          <ul className="list">{history.rows.map(entry => <li key={entry.day}>
             <button className="selection" onClick={() => chooseDay(entry.date)}>Dia {entry.day} · lido em {formatDay.format(parseCalendarDay(current.done[entry.day]))}</button>
           </li>)}</ul>
         </section>

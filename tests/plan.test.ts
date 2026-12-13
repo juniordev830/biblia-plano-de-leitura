@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { books } from '../src/canon.ts';
 import { addDays, monthDays, monthOffset, parseCalendarDay } from '../src/dates.ts';
-import { allChapters, annotatedChapters, durations, makePlan, nextPendingDate, summarize } from '../src/plan.ts';
+import { allChapters, annotatedChapters, durations, historyForMonth, makePlan, nextPendingDate, summarize } from '../src/plan.ts';
 
 test('catálogo cobre os 66 livros e 1189 capítulos', () => {
   assert.equal(books.length, 66);
@@ -110,4 +110,21 @@ test('atalhos recalculam a data ao mudar o prazo ou reagendar um plano', () => {
   assert.equal(annotatedChapters(makePlan(30, '2026-12-01'), notes)[0].date, '2026-12-30');
   assert.equal(annotatedChapters(makePlan(30, '2027-01-01'), notes)[0].date, '2027-01-30');
   assert.equal(annotatedChapters(makePlan(90, '2027-01-01'), notes)[0].date, '2027-03-31');
+});
+
+test('filtra histórico pelo mês em que a leitura foi feita, não pela data do plano', () => {
+  const plan = makePlan(30, '2026-01-01');
+  const done = { 1: '2026-02-01', 2: '2026-01-31', 3: '2026-02-01' };
+  const { history } = summarize(plan, done, '2026-02-02');
+  const all = historyForMonth(history, done);
+  assert.deepEqual(all.months, ['2026-02', '2026-01']);
+  assert.deepEqual(all.rows.map(entry => entry.day), [3, 1, 2]);
+  const feb = historyForMonth(history, done, '2026-02');
+  assert.equal(feb.activeMonth, '2026-02');
+  assert.deepEqual(feb.rows.map(entry => entry.day), [3, 1]);
+  const unavailable = historyForMonth(history, done, '2026-03');
+  assert.equal(unavailable.activeMonth, '');
+  assert.deepEqual(unavailable.rows, all.rows);
+  assert.deepEqual(historyForMonth([], {}, '2026-02'), { activeMonth: '', months: [], rows: [] });
+  assert.deepEqual(done, { 1: '2026-02-01', 2: '2026-01-31', 3: '2026-02-01' });
 });
