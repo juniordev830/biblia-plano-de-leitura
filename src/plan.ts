@@ -61,3 +61,15 @@ export function summarize(plan: Entry[], done: ReadingPlan['done'], today: strin
     history: completed.sort((a, b) => done[b.day].localeCompare(done[a.day]) || b.day - a.day),
   };
 }
+
+/** Preserve history order while filtering by the recorded completion month. */
+export function historyForMonth(history: Entry[], done: ReadingPlan['done'], month = '') {
+  const completionMonth = (entry: Entry) => done[entry.day].slice(0, 7);
+  const months = [...new Set(history.map(completionMonth))];
+  const activeMonth = months.includes(month) ? month : '';
+  return {
+    activeMonth,
+    months,
+    rows: activeMonth ? history.filter(entry => completionMonth(entry) === activeMonth) : history,
+  };
+}
