@@ -22,6 +22,7 @@ export default function App() {
   const [noteKey, setNoteKey] = useState('');
   const [noteShortcut, setNoteShortcut] = useState('');
   const [historyMonth, setHistoryMonth] = useState('');
+  const [historyOrder, setHistoryOrder] = useState<'newest' | 'oldest'>('newest');
   const [backupFeedback, setBackupFeedback] = useState<{ message: string; error: boolean } | null>(null);
   const [readBackup] = useState(createBackupReader);
   const reading = useRef<HTMLElement>(null);
@@ -30,7 +31,7 @@ export default function App() {
     plan.find(entry => !current.done[entry.day]) ?? plan[0];
   const month = monthView || selected.date.slice(0, 7);
   const stats = summarize(plan, current.done, today);
-  const history = historyForMonth(stats.history, current.done, historyMonth);
+  const history = historyForMonth(stats.history, current.done, historyMonth, historyOrder);
   const noteChapters = useMemo(() => annotatedChapters(plan, state.notes), [plan, state.notes]);
   const selectedShortcut = noteChapters.find(item => item.code === noteShortcut);
   const nextDate = nextPendingDate(plan, current.done, selected.date);
@@ -227,6 +228,12 @@ export default function App() {
             <select value={history.activeMonth} onChange={event => setHistoryMonth(event.target.value)}>
               <option value="">Todos os meses</option>
               {history.months.map(value => <option key={value} value={value}>{formatMonth.format(parseCalendarDay(value + '-01'))}</option>)}
+            </select>
+          </label>}
+          {history.months.length > 0 && <label>Ordem das conclusões
+            <select value={historyOrder} onChange={event => setHistoryOrder(event.target.value === 'oldest' ? 'oldest' : 'newest')}>
+              <option value="newest">Mais recentes primeiro</option>
+              <option value="oldest">Mais antigas primeiro</option>
             </select>
           </label>}
           {!history.rows.length && <p className="muted">Os dias concluídos aparecem aqui.</p>}

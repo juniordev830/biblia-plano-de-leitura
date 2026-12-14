@@ -37,7 +37,7 @@ indisponível.
 Em **Anotações salvas**, escolha um capítulo e clique em **Abrir anotação**
 para voltar ao trecho no plano atual e editar a nota, sem marcar a leitura.
 
-No **Histórico de leituras**, selecione **Mês da conclusão** para ver apenas as leituras feitas naquele mês, mesmo que estivessem planejadas para outro. O filtro não altera o progresso nem o backup.
+No **Histórico de leituras**, selecione **Mês da conclusão** para ver apenas as leituras feitas naquele mês, mesmo que estivessem planejadas para outro. Use **Ordem das conclusões** para começar pelas mais antigas. O filtro e a ordenação não alteram o progresso nem o backup.
 
 ## Limitações
 

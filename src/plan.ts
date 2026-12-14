@@ -62,14 +62,11 @@ export function summarize(plan: Entry[], done: ReadingPlan['done'], today: strin
   };
 }
 
-/** Preserve history order while filtering by the recorded completion month. */
-export function historyForMonth(history: Entry[], done: ReadingPlan['done'], month = '') {
+/** Filter by completion month and optionally show the oldest completions first. */
+export function historyForMonth(history: Entry[], done: ReadingPlan['done'], month = '', order: 'newest' | 'oldest' = 'newest') {
   const completionMonth = (entry: Entry) => done[entry.day].slice(0, 7);
   const months = [...new Set(history.map(completionMonth))];
   const activeMonth = months.includes(month) ? month : '';
-  return {
-    activeMonth,
-    months,
-    rows: activeMonth ? history.filter(entry => completionMonth(entry) === activeMonth) : history,
-  };
+  const rows = activeMonth ? history.filter(entry => completionMonth(entry) === activeMonth) : history;
+  return { activeMonth, months, rows: order === 'oldest' ? [...rows].reverse() : rows };
 }

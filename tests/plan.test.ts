@@ -128,3 +128,11 @@ test('filtra histórico pelo mês em que a leitura foi feita, não pela data do 
   assert.deepEqual(historyForMonth([], {}, '2026-02'), { activeMonth: '', months: [], rows: [] });
   assert.deepEqual(done, { 1: '2026-02-01', 2: '2026-01-31', 3: '2026-02-01' });
 });
+
+test('histórico permite ver as conclusões mais antigas primeiro sem alterar o original', () => {
+  const plan = makePlan(30, '2026-11-01');
+  const done = { 1: '2026-11-04', 2: '2026-11-03', 3: '2026-11-03', 4: '2026-12-02' };
+  const history = summarize(plan, done, '2026-12-02').history;
+  assert.deepEqual(historyForMonth(history, done, '2026-11', 'oldest').rows.map(row => row.day), [2, 3, 1]);
+  assert.deepEqual(historyForMonth(history, done).rows.map(row => row.day), [4, 1, 3, 2]);
+});
