@@ -57,3 +57,8 @@ O painel mostra quantos capítulos foram lidos. O percentual só chega a 100% de
 Como provar que o último capítulo é coberto exatamente uma vez para cada duração? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+Evite editar em duas abas ao mesmo tempo. Se o aplicativo detectar que os
+dados locais mudaram desde que uma aba foi aberta, ele preserva a gravação
+existente e interrompe a gravação automática naquela aba. Se você tiver
+alterações não salvas, use **Baixar backup** antes de recarregar.
