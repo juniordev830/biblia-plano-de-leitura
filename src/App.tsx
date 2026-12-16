@@ -199,6 +199,8 @@ export default function App() {
           </div>
           <div className="row calendar-actions">
             <button disabled={!byDate.has(today)} onClick={() => chooseDay(today)}>Hoje</button>
+            <button disabled={selected.date === current.start && month === current.start.slice(0, 7)}
+              onClick={() => openReadingDay(current.start)}>Primeiro dia do plano</button>
             <button disabled={stats.oldestOverdueDate === null}
               onClick={() => openReadingDay(stats.oldestOverdueDate)}>Atraso mais antigo</button>
             <button disabled={nextDate === null}

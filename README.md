@@ -24,7 +24,7 @@ npm run build
 
 ## Exemplo de uso
 
-Selecione um prazo e uma data. Marque os dias concluídos e anote observações por capítulo.
+Selecione um prazo e uma data. Marque os dias concluídos e anote observações por capítulo. Use **Primeiro dia do plano** no calendário para voltar ao início do plano atual, mesmo quando estiver visualizando outro mês. O atalho não muda as marcações nem as anotações.
 
 Se houver dias atrasados, use **Atraso mais antigo** no calendário para voltar
 ao primeiro dia pendente anterior a hoje, sem marcar a leitura. Veja a
