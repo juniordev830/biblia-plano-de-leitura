@@ -32,7 +32,9 @@ ao primeiro dia pendente anterior a hoje, sem marcar a leitura. Veja a
 
 O botão **Próxima leitura** pula os dias já concluídos após a data selecionada
 e leva o foco ao painel de leitura. Se não houver outro dia pendente, fica
-indisponível.
+indisponível. No painel de leitura, **Dia anterior** e **Dia seguinte**
+seguem a ordem do plano, inclusive por dias já concluídos. Esses botões
+não mudam o progresso nem as anotações.
 
 Em **Anotações salvas**, escolha um capítulo e clique em **Abrir anotação**
 para voltar ao trecho no plano atual e editar a nota, sem marcar a leitura.
