@@ -159,6 +159,12 @@ export default function App() {
           <h2 id="titulo-leitura">{selected.day}º dia · {formatDay.format(parseCalendarDay(selected.date))}</h2>
           <button className="primary" onClick={toggleReading}>{current.done[selected.day] ? 'Desmarcar leitura' : 'Concluir leitura'}</button>
         </div>
+        <nav className="row" aria-label="Dias do plano">
+          <button disabled={selected.day <= 1}
+            onClick={() => openReadingDay(plan[selected.day - 2]?.date ?? null)}>Dia anterior</button>
+          <button disabled={selected.day >= plan.length}
+            onClick={() => openReadingDay(plan[selected.day]?.date ?? null)}>Dia seguinte</button>
+        </nav>
         <ul className="list reading-list">{selected.chapters.map(item => <li className="subtle" key={item.code}>{item.label}</li>)}</ul>
         <label>Capítulo da anotação
           <select value={chapter.code} onChange={event => setNoteKey(event.target.value)}>
