@@ -50,6 +50,53 @@ O armazenamento é local: limpar os dados do navegador pode apagar o progresso. 
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio e a validação dos backups ficam em módulos de `src/`, separados da interface, e os testes em `tests/`. Os planos e anotações são salvos no armazenamento local do navegador.
 
+```mermaid
+flowchart TD
+    subgraph UI["Interface no navegador"]
+        app("Calendário, progresso e notas<br/>src/App.tsx")
+    end
+    subgraph REGRAS["Regras do plano"]
+        plan("Dias, capítulos e progresso<br/>src/plan.ts")
+        canon("Índice de livros e capítulos<br/>src/canon.ts")
+        dates("Datas do calendário<br/>src/dates.ts")
+    end
+    subgraph LOCAL["Persistência no navegador"]
+        storage("Leitura e gravação do estado<br/>src/storage.ts")
+        guard("Verificação de alterações entre abas<br/>src/save-guard.ts")
+        disk("Armazenamento local<br/>localStorage · leitura-v1")
+    end
+    subgraph ARQUIVO["Portabilidade"]
+        backup("Validação e serialização do JSON<br/>src/backup.ts")
+    end
+
+    app -->|"monta o plano e calcula o progresso"| plan
+    app -->|"navega por dia e mês"| dates
+    plan -->|"distribui capítulos"| canon
+    plan -->|"calcula datas"| dates
+    app -->|"carrega e atualiza o estado"| storage
+    storage -->|"compara antes de salvar"| guard
+    storage <-->|"lê e grava"| disk
+    app -.->|"importa ou exporta sob pedido"| backup
+
+    classDef ui fill:#dcecfb,stroke:#587b9a,color:#172c42
+    classDef regras fill:#ddf2e6,stroke:#498467,color:#193b2c
+    classDef local fill:#fbe8d7,stroke:#a07146,color:#462d1a
+    classDef arquivo fill:#f7dfe8,stroke:#9b6280,color:#43243a
+    class app ui
+    class plan,canon,dates regras
+    class storage,guard,disk local
+    class backup arquivo
+    style UI fill:#f0f7fd,stroke:#587b9a,color:#172c42,rx:12,ry:12
+    style REGRAS fill:#eff8f2,stroke:#498467,color:#193b2c,rx:12,ry:12
+    style LOCAL fill:#fff4e8,stroke:#a07146,color:#462d1a,rx:12,ry:12
+    style ARQUIVO fill:#fdf1f5,stroke:#9b6280,color:#43243a,rx:12,ry:12
+```
+
+No código: [interface](src/App.tsx), [plano](src/plan.ts), [índice de capítulos](src/canon.ts),
+[calendário](src/dates.ts), [armazenamento](src/storage.ts), [proteção entre abas](src/save-guard.ts)
+e [backup JSON](src/backup.ts). O backup validado só substitui o estado depois de confirmação
+e gravação local bem-sucedida.
+
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 
 O painel mostra quantos capítulos foram lidos. O percentual só chega a 100% depois que todos os capítulos do plano forem concluídos.
