@@ -50,33 +50,37 @@ O armazenamento é local: limpar os dados do navegador pode apagar o progresso. 
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio e a validação dos backups ficam em módulos de `src/`, separados da interface, e os testes em `tests/`. Os planos e anotações são salvos no armazenamento local do navegador.
 
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
 ```mermaid
 flowchart TD
-    subgraph UI["Interface no navegador"]
-        app("Calendário, progresso e notas<br/>src/App.tsx")
-    end
-    subgraph REGRAS["Regras do plano"]
-        plan("Dias, capítulos e progresso<br/>src/plan.ts")
-        canon("Índice de livros e capítulos<br/>src/canon.ts")
-        dates("Datas do calendário<br/>src/dates.ts")
-    end
-    subgraph LOCAL["Persistência no navegador"]
-        storage("Leitura e gravação do estado<br/>src/storage.ts")
-        guard("Verificação de alterações entre abas<br/>src/save-guard.ts")
-        disk("Armazenamento local<br/>localStorage · leitura-v1")
-    end
-    subgraph ARQUIVO["Portabilidade"]
-        backup("Validação e serialização do JSON<br/>src/backup.ts")
-    end
+    subgraph MAPA["Fluxo do projeto"]
+        subgraph UI["Interface no navegador"]
+            app("Calendário, progresso e notas<br/>src/App.tsx")
+        end
+        subgraph REGRAS["Regras do plano"]
+            plan("Dias, capítulos e progresso<br/>src/plan.ts")
+            canon("Índice de livros e capítulos<br/>src/canon.ts")
+            dates("Datas do calendário<br/>src/dates.ts")
+        end
+        subgraph LOCAL["Persistência no navegador"]
+            storage("Leitura e gravação do estado<br/>src/storage.ts")
+            guard("Verificação de alterações entre abas<br/>src/save-guard.ts")
+            disk("Armazenamento local<br/>localStorage · leitura-v1")
+        end
+        subgraph ARQUIVO["Portabilidade"]
+            backup("Validação e serialização do JSON<br/>src/backup.ts")
+        end
 
-    app -->|"monta o plano e calcula o progresso"| plan
-    app -->|"navega por dia e mês"| dates
-    plan -->|"distribui capítulos"| canon
-    plan -->|"calcula datas"| dates
-    app -->|"carrega e atualiza o estado"| storage
-    storage -->|"compara antes de salvar"| guard
-    storage <-->|"lê e grava"| disk
-    app -.->|"importa ou exporta sob pedido"| backup
+        app -->|"monta o plano e calcula o progresso"| plan
+        app -->|"navega por dia e mês"| dates
+        plan -->|"distribui capítulos"| canon
+        plan -->|"calcula datas"| dates
+        app -->|"carrega e atualiza o estado"| storage
+        storage -->|"compara antes de salvar"| guard
+        storage -->|"lê e grava"| disk
+        app -.->|"importa ou exporta sob pedido"| backup
+        backup -->|"valida capítulos e durações"| plan
+    end
 
     classDef ui fill:#dcecfb,stroke:#587b9a,color:#172c42
     classDef regras fill:#ddf2e6,stroke:#498467,color:#193b2c
@@ -90,6 +94,7 @@ flowchart TD
     style REGRAS fill:#eff8f2,stroke:#498467,color:#193b2c,rx:12,ry:12
     style LOCAL fill:#fff4e8,stroke:#a07146,color:#462d1a,rx:12,ry:12
     style ARQUIVO fill:#fdf1f5,stroke:#9b6280,color:#43243a,rx:12,ry:12
+    style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642,rx:14,ry:14
 ```
 
 No código: [interface](src/App.tsx), [plano](src/plan.ts), [índice de capítulos](src/canon.ts),
