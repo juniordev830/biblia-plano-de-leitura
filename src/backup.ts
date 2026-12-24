@@ -95,7 +95,7 @@ export function createBackupReader() {
   let latest: object;
   return async (
     file: Pick<File, 'size' | 'arrayBuffer'>,
-    restore: (state: ReadingState) => void,
+    restore: (state: ReadingState) => unknown,
     reportError: (cause: unknown) => void,
   ): Promise<void> => {
     const request = latest = {};
@@ -109,7 +109,7 @@ export function createBackupReader() {
       } catch {
         throw new Error('O backup precisa estar codificado em UTF-8 válido.');
       }
-      restore(parseBackup(raw));
+      await restore(parseBackup(raw));
     } catch (cause) {
       if (request === latest) reportError(cause);
     }

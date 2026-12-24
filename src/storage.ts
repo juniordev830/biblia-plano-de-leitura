@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { saveIfUnchanged } from './save-guard.ts';
+import { saveIfUnchanged, withStorageLock } from './save-guard.ts';
 
-export function useLocalState<T>(key: string, fallback: T, decode: (raw: string) => T): [T, Dispatch<SetStateAction<T>>, string, (value: T) => void] {
+export function useLocalState<T>(key: string, fallback: T, decode: (raw: string) => T): [T, Dispatch<SetStateAction<T>>, string, (value: T) => Promise<void>] {
   const conflictMessage = 'Os dados locais mudaram em outra aba. A gravação anterior foi preservada. Baixe um backup desta aba antes de recarregar para guardar suas alterações.';
   const [initial] = useState(() => {
     let raw: string | null = null;
@@ -19,44 +19,49 @@ export function useLocalState<T>(key: string, fallback: T, decode: (raw: string)
     initial.raw != null ? { key, value: initial.value } : null,
   );
   const [error, setError] = useState(initial.error);
-  const [blocked, setBlocked] = useState(Boolean(initial.error));
+  const blocked = useRef(Boolean(initial.error));
+  const revision = useRef(0);
 
-  function replaceState(value: T) {
-    const raw = JSON.stringify(value);
-    let saved: boolean;
+  async function replaceState(value: T) {
+    ++revision.current; // Cancel queued saves from the pre-restore view.
     try {
-      saved = saveIfUnchanged(localStorage, key, savedRaw.current, raw);
-    } catch {
-      throw new Error('Não foi possível gravar o backup no navegador. Os registros anteriores foram preservados.');
+      await withStorageLock(key, () => {
+        const raw = JSON.stringify(value);
+        if (!saveIfUnchanged(localStorage, key, savedRaw.current, raw)) {
+          blocked.current = true;
+          setError(conflictMessage);
+          throw new Error(conflictMessage);
+        }
+        savedRaw.current = raw;
+        lastSaved.current = { key, value };
+        blocked.current = false;
+        setState(value);
+        setError('');
+      });
+    } catch (cause) {
+      if (cause instanceof Error && cause.message === conflictMessage) throw cause;
+      throw new Error('Não foi possível gravar o backup com segurança. Os registros anteriores foram preservados.');
     }
-    if (!saved) {
-      setBlocked(true);
-      setError(conflictMessage);
-      throw new Error(conflictMessage);
-    }
-    savedRaw.current = raw;
-    lastSaved.current = { key, value };
-    setState(value);
-    setBlocked(false);
-    setError('');
   }
 
   useEffect(() => {
-    if (blocked) return;
+    if (blocked.current) return;
     if (lastSaved.current?.key === key && Object.is(lastSaved.current.value, state)) return;
-    try {
+    const ticket = ++revision.current;
+    void withStorageLock(key, () => {
+      if (blocked.current || ticket !== revision.current) return;
       const raw = JSON.stringify(state);
       if (!saveIfUnchanged(localStorage, key, savedRaw.current, raw)) {
-        setBlocked(true);
+        blocked.current = true;
         setError(conflictMessage);
         return;
       }
       savedRaw.current = raw;
       lastSaved.current = { key, value: state };
       setError('');
-    } catch {
-      setError('O navegador impediu o armazenamento. As alterações podem se perder ao fechar a página.');
-    }
-  }, [blocked, conflictMessage, key, state]);
+    }).catch(() => {
+      setError('O navegador impediu a gravação segura. Baixe um backup antes de fechar a página.');
+    });
+  }, [conflictMessage, key, state]);
   return [state, setState, error, replaceState];
 }
