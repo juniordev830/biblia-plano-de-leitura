@@ -64,7 +64,7 @@ flowchart TD
         end
         subgraph LOCAL["Persistência no navegador"]
             storage("Leitura e gravação do estado<br/>src/storage.ts")
-            guard("Verificação de alterações entre abas<br/>src/save-guard.ts")
+            guard("Exclusão mútua Web Locks e comparação<br/>src/save-guard.ts")
             disk("Armazenamento local<br/>localStorage · leitura-v1")
         end
         subgraph ARQUIVO["Portabilidade"]
@@ -77,11 +77,9 @@ flowchart TD
         plan -->|"calcula datas"| dates
         app -->|"carrega e atualiza o estado"| storage
         storage -->|"compara antes de salvar"| guard
-        storage -->|"lê e grava"| disk
+        storage <-->|"lê e grava"| disk
         app -.->|"importa ou exporta sob pedido"| backup
-        backup -->|"valida capítulos e durações"| plan
     end
-
     classDef ui fill:#dcecfb,stroke:#587b9a,color:#172c42
     classDef regras fill:#ddf2e6,stroke:#498467,color:#193b2c
     classDef local fill:#fbe8d7,stroke:#a07146,color:#462d1a
@@ -116,3 +114,38 @@ Evite editar em duas abas ao mesmo tempo. Se o aplicativo detectar que os
 dados locais mudaram desde que uma aba foi aberta, ele preserva a gravação
 existente e interrompe a gravação automática naquela aba. Se você tiver
 alterações não salvas, use **Baixar backup** antes de recarregar.
+
+## Distribuição fonte 1.0.0
+
+Escopo: planejador de leitura individual e local, sem textos de traduções,
+contas, sincronização ou servidor de dados. Use Chromium atualizado em
+localhost ou HTTPS: a gravação exige Web Locks, que serializa a comparação e
+gravação de dados entre abas cooperantes desta versão na mesma origem.
+Navegadores sem esse recurso não gravam automaticamente; baixe o backup
+antes de fechar. Abas de versões antigas devem ser encerradas na atualização.
+Fechar a página durante uma gravação pendente pode perder a alteração local.
+A restauração validada aguarda o bloqueio e a gravação antes de substituir
+o estado exibido. Não redirecione nem compartilhe backups pessoais.
+
+A distribuição contém somente fontes, documentação, testes e dependências
+declaradas no lockfile, não node_modules nem dados privados. O build inclui
+avisos MIT de React, React DOM, Scheduler e do projeto, além do OFL da fonte
+DM Sans na pasta dist/licenses. Os 66 nomes de livros e contagens de capítulos
+são dados estruturais; nenhum texto de tradução bíblica está embutido.
+
+```sh
+npm ci
+npm test
+npm run build
+npx --no-install playwright-core install chromium
+npm run test:browser
+python tools/package.py plano-leitura-1.0.0.zip
+python tools/package.py
+```
+
+O último comando compara dois ZIPs e executa instalação, testes e navegador
+na extração temporária, depois compara dois builds. O teste de navegador
+usa anotações fictícias, confirma o bloqueio de concorrência, progresso,
+backup e restauração, quatro larguras de tela e mediana de cinco recargas
+(sem prometer SLA). Para retornar à versão anterior, guarde um backup e
+o pacote anterior; a chave local leitura-v1 e o backup v1 não mudaram.

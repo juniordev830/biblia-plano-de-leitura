@@ -25,6 +25,7 @@ export default function App() {
   const [historyOrder, setHistoryOrder] = useState<'newest' | 'oldest'>('newest');
   const [backupFeedback, setBackupFeedback] = useState<{ message: string; error: boolean } | null>(null);
   const [readBackup] = useState(createBackupReader);
+  const [restoring, setRestoring] = useState(false);
   const reading = useRef<HTMLElement>(null);
   const byDate = useMemo(() => new Map(plan.map(entry => [entry.date, entry])), [plan]);
   const selected = byDate.get(targetDate) ?? byDate.get(today) ??
@@ -91,9 +92,10 @@ export default function App() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    await readBackup(file, imported => {
+    await readBackup(file, async imported => {
       if (!window.confirm('Restaurar este backup? Os planos e anotações atuais serão substituídos.')) return;
-      replaceState(imported);
+      setRestoring(true);
+      try { await replaceState(imported); } finally { setRestoring(false); }
       setDuration(durations.find(value => imported.plans[value]) ?? duration);
       setTargetDate('');
       setMonthView('');
@@ -122,7 +124,7 @@ export default function App() {
           }}>{durations.map(value => <option key={value} value={value}>{value} dias</option>)}</select>
         </label>
         <label>Início do plano
-          <input type="date" required value={current.start} min="1900-01-01" max="9998-12-31" onChange={event => {
+          <input type="date" disabled={restoring} required value={current.start} min="1900-01-01" max="9998-12-31" onChange={event => {
             const start = event.target.value;
             if (!start || !event.target.validity.valid) return;
             updatePlan(value => ({ ...value, start }));
@@ -148,7 +150,7 @@ export default function App() {
       <div className="two collapse">
         <button onClick={exportData}>Baixar backup</button>
         <label>Restaurar backup (.json)
-          <input type="file" accept=".json,application/json" onChange={importData} />
+          <input type="file" disabled={restoring} accept=".json,application/json" onChange={importData} />
         </label>
       </div>
       {backupFeedback && <p role={backupFeedback.error ? 'alert' : 'status'} className={backupFeedback.error ? 'error' : 'muted'}>{backupFeedback.message}</p>}
@@ -157,7 +159,7 @@ export default function App() {
       <section className="panel stack" id="leitura" ref={reading} tabIndex={-1} aria-labelledby="titulo-leitura">
         <div className="row between">
           <h2 id="titulo-leitura">{selected.day}º dia · {formatDay.format(parseCalendarDay(selected.date))}</h2>
-          <button className="primary" onClick={toggleReading}>{current.done[selected.day] ? 'Desmarcar leitura' : 'Concluir leitura'}</button>
+          <button className="primary" disabled={restoring} onClick={toggleReading}>{current.done[selected.day] ? 'Desmarcar leitura' : 'Concluir leitura'}</button>
         </div>
         <nav className="row" aria-label="Dias do plano">
           <button disabled={selected.day <= 1}
@@ -172,7 +174,7 @@ export default function App() {
           </select>
         </label>
         <label>Anotação do capítulo
-          <textarea maxLength={4000} value={state.notes[chapter.code] ?? ''} onChange={event => {
+          <textarea disabled={restoring} maxLength={4000} value={state.notes[chapter.code] ?? ''} onChange={event => {
             const note = event.target.value;
             setState(previous => {
               const notes = { ...previous.notes };
